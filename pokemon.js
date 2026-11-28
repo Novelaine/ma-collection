@@ -201,13 +201,22 @@ function renderRecordList(records, emptyMessage, type = pokemonCurrentPanel) {
 		if (!groups.has(key)) groups.set(key, []);
 		groups.get(key).push(record);
 	});
-	const renderGroup = group => {
-		const first = group[0];
-		return `<button type="button" class="pokemon-record pokemon-record-group pokemon-record-image-only" data-open-record-button="${pEscape(first.cardId)}" data-record-language="${pEscape(first.language)}" aria-label="Voir ${pEscape(first.name)}">
-			<img src="${pEscape(cardImage(first.image))}" alt="${pEscape(first.name)}" loading="lazy" class="fallback-card-image">
-		</button>`;
-	};
-	const selectedType = type;
+	
+  const selectedType = type;
+  const renderGroup = group => {
+    const first = group[0];
+    const cardCaption = selectedType === "wanted"
+      ? `<span class="pokemon-record-caption">
+        <strong>${pEscape(first.name)}</strong>
+        <small>N° ${pEscape(first.localId || "—")}</small>
+      </span>`
+      : "";
+    return `<div class"record-category-liste"><button type="button" class="pokemon-record pokemon-record-group pokemon-record-image-only" data-open-record-button="${pEscape(first.cardId)}" data-record-language="${pEscape(first.language)}" aria-label="Voir ${pEscape(first.name)}">
+      <img src="${pEscape(cardImage(first.image))}" alt="${pEscape(first.name)}" loading="lazy" class="fallback-card-image">
+      ${cardCaption}
+    </button></div>`;
+  };
+
 	const allCategories = pokemonCategories[selectedType] || [];
 	if (selectedType === "search" || pokemonCategoryFilter[selectedType] !== "all") return [...groups.values()].map(renderGroup).join("");
 	const sections = allCategories.map(category => {
