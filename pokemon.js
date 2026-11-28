@@ -177,22 +177,73 @@ function filterByCategory(records, type) {
 	if (selected === "unassigned") return records.filter(record => !record[`${type}CategoryId`]);
 	return records.filter(record => record[`${type}CategoryId`] === selected);
 }
+
 function renderCategoryTools(type) {
 	const categories = pokemonCategories[type];
 	const box = p$(`pokemon${type === "owned" ? "Owned" : "Wanted"}Categories`);
 	const tools = p$(`pokemon${type === "owned" ? "Owned" : "Wanted"}Tools`);
+
 	if (!box || !tools) return;
+
 	tools.classList.toggle("hidden", pokemonCurrentPanel !== type);
+
 	box.innerHTML = [
 		`<button type="button" class="category-chip ${pokemonCategoryFilter[type] === "all" ? "active" : ""}" data-category-filter="all">Toutes</button>`,
-		...categories.map(category => `<button type="button" class="category-chip ${pokemonCategoryFilter[type] === category.id ? "active" : ""}" data-category-filter="${pEscape(category.id)}">${pEscape(category.name)}</button>`),
+		...categories.map(category => `
+			<span class="category-chip-wrapper">
+				<button type="button" class="category-chip ${pokemonCategoryFilter[type] === category.id ? "active" : ""}" data-category-filter="${pEscape(category.id)}">${pEscape(category.name)}</button>
+				<button type="button" class="category-delete-button" data-category-delete="${pEscape(category.id)}" aria-label="Supprimer la liste ${pEscape(category.name)}" title="Supprimer cette liste">×</button>
+			</span>
+		`),
 		`<button type="button" class="category-chip ${pokemonCategoryFilter[type] === "unassigned" ? "active" : ""}" data-category-filter="unassigned">Sans liste</button>`
 	].join("");
-	box.querySelectorAll("[data-category-filter]").forEach(button => button.addEventListener("click", () => {
-		pokemonCategoryFilter[type] = button.dataset.categoryFilter;
-		renderPokemonRecords();
-	}));
+
+	box.querySelectorAll("[data-category-filter]").forEach(button => {
+		button.addEventListener("click", () => {
+			pokemonCategoryFilter[type] = button.dataset.categoryFilter;
+			renderPokemonRecords();
+		});
+	});
+
+	box.querySelectorAll("[data-category-delete]").forEach(button => {
+		button.addEventListener("click", () => {
+			const categoryId = button.dataset.categoryDelete;
+			const category = categories.find(item => item.id === categoryId);
+
+			if (!category) return;
+
+			const confirmed = confirm(
+				`Supprimer la liste « ${category.name} » ?\n\nLes cartes resteront dans ta collection et passeront dans « Sans liste ».`
+			);
+
+			if (!confirmed) return;
+
+			const categoryField = type === "owned"
+				? "ownedCategoryId"
+				: "wantedCategoryId";
+
+			pokemonRecords.forEach(record => {
+				if (record[categoryField] === categoryId) {
+					record[categoryField] = "";
+				}
+			});
+
+			pokemonCategories[type] = categories.filter(item => item.id !== categoryId);
+
+			if (pokemonCategoryFilter[type] === categoryId) {
+				pokemonCategoryFilter[type] = "all";
+			}
+
+			savePokemonCategories();
+			savePokemonRecords();
+			fillPokemonCategorySelects();
+			renderPokemonRecords();
+
+			pokemonToast("Liste supprimée ♡");
+		});
+	});
 }
+
 function renderRecordList(records, emptyMessage, type = pokemonCurrentPanel) {
 	if (!records.length) return `<div class="empty-state small-empty">${emptyMessage}</div>`;
 	const groups = new Map();
@@ -218,7 +269,15 @@ function renderRecordList(records, emptyMessage, type = pokemonCurrentPanel) {
   };
 
 	const allCategories = pokemonCategories[selectedType] || [];
-	if (selectedType === "search" || pokemonCategoryFilter[selectedType] !== "all") return [...groups.values()].map(renderGroup).join("");
+if (selectedType === "search") {
+	return [...groups.values()].map(renderGroup).join("");
+}
+
+if (pokemonCategoryFilter[selectedType] !== "all") {
+	return `<div class="record-category-liste">
+		${[...groups.values()].map(renderGroup).join("")}
+	</div>`;
+}
 	const sections = allCategories.map(category => {
 		const categoryRecords = records.filter(record => record[`${selectedType}CategoryId`] === category.id);
 		const categoryGroups = new Map();

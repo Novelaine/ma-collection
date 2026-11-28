@@ -231,7 +231,13 @@ $("backupBtn").addEventListener("click", () => {
 	const hasPokemonCards = window.getPokemonBackupData && window.getPokemonBackupData().length > 0;
 	if (!collections.length && !hasPokemonCards) { showToast("Aucune collection à sauvegarder pour le moment."); return; }
 	const backupData={app:"Ma Collection",version:2,exportedAt:new Date().toISOString(),collections};
-	if (window.getPokemonBackupData) backupData.pokemonCards=window.getPokemonBackupData();
+  if (window.getPokemonBackupData) {
+    backupData.pokemonCards = window.getPokemonBackupData();
+  }
+
+  if (window.getPokemonCategoryBackupData) {
+    backupData.pokemonCategories = window.getPokemonCategoryBackupData();
+  }
 	const blob=new Blob([JSON.stringify(backupData,null,2)],{type:"application/json"});
 	const url=URL.createObjectURL(blob), a=document.createElement("a"); a.href=url; a.download="ma-collection-sauvegarde.json"; a.click(); URL.revokeObjectURL(url);
 	showToast("Sauvegarde téléchargée ♡");
@@ -245,7 +251,13 @@ $("restoreFile").addEventListener("change",async e=>{
 		if(!confirm("Remplacer les collections actuelles par celles de cette sauvegarde ?")) return;
 		collections=data.collections; save();
 		// Les anciennes sauvegardes ne contiennent pas pokemonCards : on conserve alors les données Pokémon actuelles.
-		if (Array.isArray(data.pokemonCards) && window.restorePokemonBackupData) window.restorePokemonBackupData(data.pokemonCards);
+		if (Array.isArray(data.pokemonCards) && window.restorePokemonBackupData) {
+      window.restorePokemonBackupData(data.pokemonCards);
+    }
+
+    if (data.pokemonCategories && window.restorePokemonCategoryBackupData) {
+      window.restorePokemonCategoryBackupData(data.pokemonCategories);
+    }
 		activeId=null; render(); showToast("Sauvegarde restaurée ♡");
 	}catch{alert("Ce fichier ne semble pas être une sauvegarde valide de Ma Collection.");}
 	finally{e.target.value="";}
