@@ -211,10 +211,10 @@ function renderRecordList(records, emptyMessage, type = pokemonCurrentPanel) {
         <small>N° ${pEscape(first.localId || "—")}</small>
       </span>`
       : "";
-    return `<div class"record-category-liste"><button type="button" class="pokemon-record pokemon-record-group pokemon-record-image-only" data-open-record-button="${pEscape(first.cardId)}" data-record-language="${pEscape(first.language)}" aria-label="Voir ${pEscape(first.name)}">
+    return `<button type="button" class="pokemon-record pokemon-record-group pokemon-record-image-only" data-open-record-button="${pEscape(first.cardId)}" data-record-language="${pEscape(first.language)}" aria-label="Voir ${pEscape(first.name)}">
       <img src="${pEscape(cardImage(first.image))}" alt="${pEscape(first.name)}" loading="lazy" class="fallback-card-image">
       ${cardCaption}
-    </button></div>`;
+    </button>`;
   };
 
 	const allCategories = pokemonCategories[selectedType] || [];
@@ -227,7 +227,7 @@ function renderRecordList(records, emptyMessage, type = pokemonCurrentPanel) {
 			if (!categoryGroups.has(key)) categoryGroups.set(key, []);
 			categoryGroups.get(key).push(record);
 		});
-		return `<section class="record-category-section"><h3>${pEscape(category.name)}</h3>${categoryGroups.size ? [...categoryGroups.values()].map(renderGroup).join("") : '<p class="category-empty">Aucune carte dans cette liste.</p>'}</section>`;
+		return `<section class="record-category-section"><h3>${pEscape(category.name)}</h3><div class"record-category-liste">${categoryGroups.size ? [...categoryGroups.values()].map(renderGroup).join("") : '<p class="category-empty">Aucune carte dans cette liste.</p>'}</div></section>`;
 	}).join("");
 	const unassigned = records.filter(record => !record[`${selectedType}CategoryId`]);
 	const unassignedGroups = new Map();
@@ -236,7 +236,7 @@ function renderRecordList(records, emptyMessage, type = pokemonCurrentPanel) {
 		if (!unassignedGroups.has(key)) unassignedGroups.set(key, []);
 		unassignedGroups.get(key).push(record);
 	});
-	const unassignedSection = `<section class="record-category-section"><h3>Sans liste</h3>${unassignedGroups.size ? [...unassignedGroups.values()].map(renderGroup).join("") : '<p class="category-empty">Aucune carte sans liste.</p>'}</section>`;
+	const unassignedSection = `<section class="record-category-section"><h3>Sans liste</h3><div class"record-category-liste">${unassignedGroups.size ? [...unassignedGroups.values()].map(renderGroup).join("") : '<p class="category-empty">Aucune carte sans liste.</p>'}</div></section>`;
 	return sections + unassignedSection;
 }
 function renderSelectedVersions() {
