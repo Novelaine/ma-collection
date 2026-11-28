@@ -227,7 +227,7 @@ function renderRecordList(records, emptyMessage, type = pokemonCurrentPanel) {
 			if (!categoryGroups.has(key)) categoryGroups.set(key, []);
 			categoryGroups.get(key).push(record);
 		});
-		return `<div class="record-category-liste"><section class="record-category-section"><h3>${pEscape(category.name)}</h3>${categoryGroups.size ? [...categoryGroups.values()].map(renderGroup).join("") : '<p class="category-empty">Aucune carte dans cette liste.</p>'}</section></div>`;
+		return `<section class="record-category-section"><h3>${pEscape(category.name)}</h3><div class="record-category-liste">${categoryGroups.size ? [...categoryGroups.values()].map(renderGroup).join("") : '<p class="category-empty">Aucune carte dans cette liste.</p>'}</div></section>`;
 	}).join("");
 	const unassigned = records.filter(record => !record[`${selectedType}CategoryId`]);
 	const unassignedGroups = new Map();
@@ -236,7 +236,7 @@ function renderRecordList(records, emptyMessage, type = pokemonCurrentPanel) {
 		if (!unassignedGroups.has(key)) unassignedGroups.set(key, []);
 		unassignedGroups.get(key).push(record);
 	});
-	const unassignedSection = `<div class="record-category-liste"><section class="record-category-section"><h3>Sans liste</h3>${unassignedGroups.size ? [...unassignedGroups.values()].map(renderGroup).join("") : '<p class="category-empty">Aucune carte sans liste.</p>'}</section></div>`;
+	const unassignedSection = `<section class="record-category-section"><h3>Sans liste</h3><div class="record-category-liste">${unassignedGroups.size ? [...unassignedGroups.values()].map(renderGroup).join("") : '<p class="category-empty">Aucune carte sans liste.</p>'}</div></section>`;
 	return sections + unassignedSection;
 }
 function renderSelectedVersions() {
