@@ -531,7 +531,7 @@ textarea {
 	.record-category-liste{
 		display: flex;
 		justify-content: flex-start;
-		align-items: center;
+		align-items: center; 
 	}
 	.pokemon-search-card {
 		background:var(--white);
@@ -852,11 +852,6 @@ textarea {
 	.category-create input  {
 		flex-basis: 100%;
 	}
-}
-.record-category-section  {
-	display: grid;
-	gap: 8px;
-	margin: 0 0 18px;
 }
 .record-category-section h3  {
 	font-size: 14px;
